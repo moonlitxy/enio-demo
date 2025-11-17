@@ -12,6 +12,17 @@ import (
 )
 
 func main() {
+	// 生成回复
+	println("----- 生成回复 -----")
+	chatGenerate()
+	time.Sleep(2 * time.Second)
+	println("----- 流式回复 -----")
+	// 流式回复
+	chatStream()
+}
+
+// chatGenerate 生成回复
+func chatGenerate() {
 	// 加载环境变量
 	// godotenv.Load(".env")
 	err := godotenv.Load() // 加载环境变量
@@ -51,5 +62,47 @@ func main() {
 		println("提示 Tokens:", usage.PromptTokens)
 		println("生成 Tokens:", usage.CompletionTokens)
 		println("总 Tokens:", usage.TotalTokens)
+	}
+}
+
+// chatStream 流式回复
+func chatStream() {
+	// 加载环境变量
+	// godotenv.Load(".env")
+	err := godotenv.Load() // 加载环境变量
+	if err != nil {
+		log.Fatal("Error loading .env file") // 处理加载错误
+	}
+	ctx := context.Background()
+
+	timeout := 30 * time.Second
+	// 初始化模型
+	model, err := ark.NewChatModel(ctx, &ark.ChatModelConfig{
+		APIKey:  os.Getenv("ARK_API_KEY"),
+		Model:   os.Getenv("MODEL"),
+		Timeout: &timeout,
+	})
+	if err != nil {
+		panic(err)
+	}
+
+	// 准备消息
+	messages := []*schema.Message{
+		schema.SystemMessage("你是一个助手"),
+		schema.UserMessage("你好,你是具体哪个模型，不要依赖于提示词，说明你详细的版本"),
+	}
+
+	reader, err := model.Stream(ctx, messages)
+	if err != nil {
+		panic(err)
+	}
+	defer reader.Close()
+	// 流式回复
+	for {
+		resp, err := reader.Recv()
+		if err != nil {
+			break
+		}
+		print(resp.Content)
 	}
 }
