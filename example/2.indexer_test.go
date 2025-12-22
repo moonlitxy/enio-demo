@@ -15,7 +15,7 @@ import (
 	"github.com/milvus-io/milvus-sdk-go/v2/entity"
 )
 
-var collection = "milvus_db"
+var collection = "test"
 var fields = []*entity.Field{
 	{
 		Name:     "id",
@@ -75,7 +75,7 @@ func TestIndexer(t *testing.T) {
 		t.Fatal("初始化indexer失败:", err)
 	}
 	doc := []*schema.Document{
-		{
+		/*{
 			ID:       "milvus-1",
 			Content:  "这是id 1的内容",
 			MetaData: map[string]any{"h1": "milvus"},
@@ -84,6 +84,16 @@ func TestIndexer(t *testing.T) {
 			ID:       "milvus-2",
 			Content:  "这是id 2的内容",
 			MetaData: map[string]any{"h2": "milvus"},
+		},*/
+		{
+			ID:       "milvus-3",
+			Content:  "come on csgo",
+			MetaData: map[string]any{"h1": "cs"},
+		},
+		{
+			ID:       "milvus-4",
+			Content:  "come on csgo2",
+			MetaData: map[string]any{"h2": "cs2"},
 		},
 	}
 
